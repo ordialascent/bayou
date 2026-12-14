@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "bayou": { "command": "node", "args": ["core/src/cli.ts", "mcp"] }
+  }
+}

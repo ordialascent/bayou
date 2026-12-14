@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.18" },
-  "workspaces": ["core", "core/web"],
+  "workspaces": ["core", "canvas"],
   "scripts": {
     "start": "node core/src/cli.ts serve",
     "mcp": "node core/src/cli.ts mcp",
     "check": "node core/src/cli.ts check",
-    "build": "npm run build -w core/web",
+    "build": "npm run build -w canvas",
     "test": "node --test core/test/*.test.ts",
     "typecheck": "tsc -p core --noEmit"
   }

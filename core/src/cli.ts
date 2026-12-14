@@ -79,7 +79,7 @@ if (command === 'mcp') {
     console.error('Refusing to listen beyond localhost without BAYOU_TOKEN. Set BAYOU_TOKEN to a long random value.')
     process.exit(1)
   }
-  const server = createHttpServer({ bayou, token, webDir: join(here, '..', 'web', 'dist') })
+  const server = createHttpServer({ bayou, token, webDir: join(here, '..', '..', 'canvas', 'dist') })
   server.listen(port, host, () => {
     console.log(`Bayou is running.\n  canvas  http://${host}:${port}/\n  MCP     http://${host}:${port}/mcp\n  projects ${workspace}\n  data     ${data}`)
   })

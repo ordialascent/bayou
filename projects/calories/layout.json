@@ -1,0 +1,19 @@
+{
+ "entry:log:main": { "x": 10, "y": 0 },
+ "CAL-1": { "x": 0, "y": 150 },
+ "CAL-2": { "x": 0, "y": 320 },
+ "CAL-3": { "x": -150, "y": 500 },
+ "CAL-4": { "x": 150, "y": 500 },
+ "entry:ask:main": { "x": 490, "y": 0 },
+ "CAL-5": { "x": 480, "y": 150 },
+ "entry:david:main": { "x": 930, "y": 0 },
+ "CAL-6": { "x": 920, "y": 150 },
+ "CAL-7": { "x": 920, "y": 330 },
+ "thing:nutrition-rules": { "x": 255, "y": 50 },
+ "thing:meals": { "x": 255, "y": 215 },
+ "thing:days": { "x": 495, "y": 400 },
+ "thing:david_messages": { "x": 935, "y": 520 },
+ "thing:david-persona": { "x": 1230, "y": 250 },
+ "thing:budget-rules": { "x": 1230, "y": 345 },
+ "thing:notification-rules": { "x": 1230, "y": 440 }
+}

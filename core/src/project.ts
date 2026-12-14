@@ -6,74 +6,8 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { parse, stringify } from 'yaml'
 
-export interface Transition {
-  to: string
-  /** From a script step: an expression over the script's output. From a prompt step: a label the agent picks. */
-  when?: string
-}
-
-export interface Step {
-  id: string
-  kind: 'prompt' | 'script'
-  title?: string
-  prompt?: string
-  /** File name inside the project's scripts/ folder. */
-  script?: string
-  /** Source of that file; carried so the canvas can edit it. */
-  code?: string
-  inject: string[]
-  access: string[]
-  next: Transition[]
-}
-
-export interface Flow {
-  name: string
-  title?: string
-  /** Entry name -> step id. "main" is what `project.flow` enters. */
-  entries: Record<string, string>
-  steps: Step[]
-}
-
-export type ColumnType = 'text' | 'number' | 'integer' | 'boolean' | 'json'
-
-export interface Column {
-  name: string
-  type: ColumnType
-  required?: boolean
-  /** SQL expression over the same row; makes the column read-only and always current. */
-  as?: string
-  note?: string
-}
-
-export interface TextThing {
-  kind: 'text'
-  name: string
-  scope: 'local' | 'global'
-  text: string
-}
-
-export interface TableThing {
-  kind: 'table'
-  name: string
-  scope: 'local'
-  /** Key column. Without one, rows get an automatic integer `id`. */
-  key?: string
-  columns: Column[]
-  /** A SELECT whose rows are merged in by key and are always current. */
-  computed?: string
-}
-
-export type Thing = TextThing | TableThing
-
-export interface ProjectDoc {
-  name: string
-  prefix: string
-  timezone: string
-  flows: Flow[]
-  things: Thing[]
-  /** Canvas positions by node id. Kept apart from the flows so text edits stay small. */
-  layout: Record<string, { x: number; y: number }>
-}
+import type { Column, ColumnType, Flow, ProjectDoc, Step, TableThing, TextThing, Thing } from './types.ts'
+export type * from './types.ts'
 
 export interface LoadedProject extends ProjectDoc {
   dir: string
@@ -135,8 +69,8 @@ function flowToText(flow: Flow): string {
     if (s.title) out.title = s.title
     if (s.kind === 'script') out.script = s.script
     else out.prompt = (s.prompt ?? '').trimEnd() + '\n'
-    if (s.inject.length) out.inject = s.inject
-    if (s.access.length) out.access = s.access
+    if (s.inject.length) out.inject = s.inject.length === 1 ? s.inject[0] : s.inject
+    if (s.access.length) out.access = s.access.length === 1 ? s.access[0] : s.access
     if (s.next.length === 1 && !s.next[0].when) out.next = s.next[0].to
     else if (s.next.length) out.next = s.next.map((t) => (t.when ? { when: t.when, to: t.to } : { to: t.to }))
     steps[s.id] = out
@@ -375,7 +309,7 @@ export function saveProject(workspace: string, doc: ProjectDoc): void {
   for (const f of before.flows)
     if (!doc.flows.some((x) => x.name === f.name)) rmSync(join(dir, 'flows', `${f.name}.yaml`), { force: true })
   for (const t of before.things) {
-    if (t.scope === 'global' || doc.things.some((x) => x.name === t.name && x.kind === t.kind)) continue
+    if (t.scope === "global" || doc.things.some((x) => x.name === t.name && x.kind === t.kind && x.scope === t.scope)) continue
     rmSync(join(dir, t.kind === 'table' ? 'tables' : 'things', `${t.name}.${t.kind === 'table' ? 'yaml' : 'md'}`), { force: true })
   }
   for (const f of before.flows)
