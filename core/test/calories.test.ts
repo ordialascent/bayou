@@ -41,7 +41,7 @@ test('log: an open day goes to the confirmation with today\'s budget', async () 
   assert.match(reply, /last step$/)
   const data = dataOf(reply)
   assert.equal(data.closed, false)
-  assert.deepEqual(data.today, { day: '2026-12-14', kcal: 420, budget: 2200, remaining: 1780, protein_g: 24, protein_target: 150 })
+  assert.deepEqual(data.today, { day: '2026-12-14', kcal: 420, budget: 2000, remaining: 1580, protein_g: 24, protein_target: 150 })
   await assert.rejects(bayou.next(run), /finished/)
   bayou.close()
 })
@@ -76,7 +76,7 @@ test('ask: days has a row for today before anything is logged', async () => {
   assert.match(reply, /last step$/)
   const rows = bayou.read(runOf(reply), 'days', { day: '2026-12-14' }).split('\n')
   assert.equal(rows[0], 'day\tkcal\tprotein_g\tmeals\tbudget\tremaining\tprotein_target\tdebt\tclosed\tclosed_at\tsnapshot')
-  assert.equal(rows[1].split('\t').slice(0, 8).join(','), '2026-12-14,0,0,0,2200,2200,150,-2200')
+  assert.equal(rows[1].split('\t').slice(0, 8).join(','), '2026-12-14,0,0,0,2000,2000,150,0')
   bayou.close()
 })
 
@@ -92,8 +92,8 @@ test('david: closes the day, passes the numbers on, and does not run twice', asy
   for (const thing of ['david-persona', 'budget-rules', 'notification-rules']) assert.match(reply, new RegExp(`## ${thing}`))
   assert.match(reply, /things: david_messages\(/)
   assert.deepEqual(dataOf(reply), {
-    day: '2026-12-14', kcal: 2600, budget: 2200, over_budget: 400, protein_g: 90, protein_target: 150, meals: 1,
-    debt: 600, avg_7_days: 2467, trend: 'rising', avg_change_vs_previous_7_days: 467,
+    day: '2026-12-14', kcal: 2600, budget: 2000, over_budget: 600, protein_g: 90, protein_target: 150, meals: 1,
+    debt: 1400, avg_7_days: 2467, trend: 'rising', avg_change_vs_previous_7_days: 467,
   })
   const run = runOf(reply)
   assert.equal(bayou.read(run, 'david_messages'), 'no rows')
@@ -114,13 +114,13 @@ test('hotfix: a meal logged into a closed day reports the difference to the snap
   const late = await log(bayou, { eaten_at: '2026-12-14T22:20', description: 'ice cream', kcal: 300 })
   assert.match(late.reply, /^HOTFIX/)
   const data = dataOf(late.reply)
-  assert.deepEqual(data.reported, { kcal: 2600, debt: 400 })
-  assert.deepEqual(data.now, { kcal: 2900, debt: 700 })
+  assert.deepEqual(data.reported, { kcal: 2600, debt: 600 })
+  assert.deepEqual(data.now, { kcal: 2900, debt: 900 })
 
   at('2026-12-15T08:00:00Z') // next morning, backdated meal
   const backdated = await log(bayou, { eaten_at: '2026-12-14T23:00', description: 'beer', kcal: 200 })
   assert.match(backdated.reply, /^HOTFIX/)
-  assert.deepEqual(dataOf(backdated.reply).now, { kcal: 3100, debt: 900 })
+  assert.deepEqual(dataOf(backdated.reply).now, { kcal: 3100, debt: 1100 })
   assert.equal(dataOf(backdated.reply).today.day, '2026-12-15')
   bayou.close()
 })
@@ -142,7 +142,7 @@ test('runs: separate sessions get separate runs, and idle runs expire', async ()
 test('text form: edits on disk apply to the next call, and budget values feed the tables', async () => {
   const { bayou, dir } = setup()
   const rules = join(dir, 'projects/calories/things/budget-rules.md')
-  writeFileSync(rules, readFileSync(rules, 'utf8').replace('kcal_budget: 2200', 'kcal_budget: 1800'))
+  writeFileSync(rules, readFileSync(rules, 'utf8').replace('kcal_budget: 2000', 'kcal_budget: 1800'))
   const { reply } = await log(bayou, { eaten_at: '2026-12-14T12:00', description: 'x', kcal: 500 })
   assert.equal(dataOf(reply).today.remaining, 1300)
 

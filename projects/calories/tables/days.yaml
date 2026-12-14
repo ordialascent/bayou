@@ -20,5 +20,5 @@ computed: |
          val('budget-rules', 'kcal_budget') as budget,
          round(val('budget-rules', 'kcal_budget') - kcal) as remaining,
          val('budget-rules', 'protein_target_g') as protein_target,
-         round(sum(kcal - val('budget-rules', 'kcal_budget')) over (order by day)) as debt
+         round(sum(case when meals > 0 then kcal - val('budget-rules', 'kcal_budget') else 0 end) over (order by day)) as debt
   from eaten

@@ -1,4 +1,4 @@
-# Bayou in one image: the server, the built canvas and the projects in this repo.
+# bayou in one image: the server, the built canvas and the projects in this repo.
 FROM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

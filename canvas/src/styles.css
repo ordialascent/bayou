@@ -2,7 +2,7 @@
   --ink: #12324a;
   --muted: #5b7083;
   --line: #d5dde3;
-  --bg: #f4f7f9;
+  --bg: #f7f8f9;
   --panel: #ffffff;
   --step: #79c2f0;
   --step-edge: #0b4f80;
@@ -103,3 +103,8 @@ ul.problems { color: var(--danger); font-size: 13px; }
 .react-flow__edge-text { font-size: 12px; font-weight: 600; fill: var(--ink); }
 .react-flow__edge-textbg { fill: var(--bg); }
 .edge-note { position: absolute; font-size: 11px; color: var(--thing-edge); background: var(--bg); padding: 0 5px; border-radius: 4px; pointer-events: none; }
+
+/* Selection: everything not connected to the selected item fades back. */
+.react-flow__node.dim { opacity: 0.25; transition: opacity 0.15s; }
+.react-flow__edge.dim, .edge-note.dim { opacity: 0.12; transition: opacity 0.15s; }
+.react-flow__node, .react-flow__edge { transition: opacity 0.15s; }

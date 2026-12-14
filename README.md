@@ -1,4 +1,4 @@
-# Bayou
+# bayou
 
 A workspace where AI agents do recurring work along flows that a human designs. See [primer.md](primer.md) for the idea and the concepts.
 
@@ -8,7 +8,7 @@ This repo holds:
 
 | Folder | What it is |
 | --- | --- |
-| `core/` | The Bayou server: text form of projects, flow engine, tables, MCP server, HTTP API. Nothing project-specific. |
+| `core/` | The bayou server: text form of projects, flow engine, tables, MCP server, HTTP API. Nothing project-specific. |
 | `canvas/` | The node-based web canvas for editing flows. |
 | `projects/calories/` | The calorie-logging project (the MVP use case). Self-contained; it can move to its own repo unchanged. |
 | `projects/global/` | Things shared by every project. |
@@ -31,7 +31,7 @@ npm start
 
 The canvas is at http://127.0.0.1:4100/ and the MCP endpoint at http://127.0.0.1:4100/mcp. Data goes to `./data` (one SQLite file per project).
 
-To use Bayou from Claude Code in this repo, nothing else is needed: `.mcp.json` starts it as a local MCP server. For Claude Desktop, add the same command (`node core/src/cli.ts mcp`, run from this folder) as a local MCP server.
+To use bayou from Claude Code in this repo, nothing else is needed: `.mcp.json` starts it as a local MCP server. For Claude Desktop, add the same command (`node core/src/cli.ts mcp`, run from this folder) as a local MCP server.
 
 ```bash
 npm test
@@ -128,7 +128,7 @@ Changing a table definition adds columns in place. Stored data is never dropped.
 
 ## Hosting
 
-Bayou is one process and one data folder. The image contains the server, the canvas and the projects in this repo.
+bayou is one process and one data folder. The image contains the server, the canvas and the projects in this repo.
 
 ```bash
 docker build -t bayou .
@@ -138,7 +138,7 @@ docker build -t bayou .
 docker run -p 4100:4100 -v bayou-data:/data -e BAYOU_TOKEN=<long random value> bayou
 ```
 
-Bayou refuses to listen beyond localhost without `BAYOU_TOKEN`. Clients send it as `Authorization: Bearer <token>`, or in the address as `/t/<token>/mcp` when they cannot set a header. Put it behind HTTPS.
+bayou refuses to listen beyond localhost without `BAYOU_TOKEN`. Clients send it as `Authorization: Bearer <token>`, or in the address as `/t/<token>/mcp` when they cannot set a header. Put it behind HTTPS.
 
 Settings: `BAYOU_WORKSPACE` (projects folder), `BAYOU_DATA` (databases), `HOST`, `PORT`, `BAYOU_TOKEN`.
 

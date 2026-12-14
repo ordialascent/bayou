@@ -36,7 +36,7 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
       body: init?.body ? JSON.stringify(init.body) : undefined,
     })
     if (res.status === 401) {
-      const given = window.prompt('This Bayou needs its access token:')
+      const given = window.prompt('This bayou needs its access token:')
       if (!given) throw new ApiError(401, 'An access token is needed.')
       localStorage.setItem('bayou-token', given.trim())
       continue

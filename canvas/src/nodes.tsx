@@ -73,7 +73,7 @@ export function LinkEdge({ id, source, target, markerEnd, data, label, selected 
   const [sourceX, sourceY] = borderPoint(s, t)
   const [targetX, targetY] = borderPoint(t, s)
   const [path, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY })
-  const kind = (data as { kind: string }).kind
+  const { kind, dim } = data as { kind: string; dim?: boolean }
   return (
     <>
       <BaseEdge
@@ -89,7 +89,7 @@ export function LinkEdge({ id, source, target, markerEnd, data, label, selected 
       />
       {label && (
         <EdgeLabelRenderer>
-          <div className="edge-note" style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
+          <div className={`edge-note${dim ? ' dim' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
             {label}
           </div>
         </EdgeLabelRenderer>

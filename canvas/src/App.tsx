@@ -1,7 +1,7 @@
 // The canvas: one project's flows and things as a graph, with an inspector beside it.
 // The project document is the single source of truth; nodes and edges are derived from it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Background, ConnectionMode, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node } from '@xyflow/react'
+import { Background, BackgroundVariant, ConnectionMode, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node } from '@xyflow/react'
 import { build, positions, type EntryData, type StepData, type ThingData } from './graph.ts'
 import { Inspector, type Selection } from './Inspector.tsx'
 import { ApiError, api, entryNode, nextStepId, removeStep, removeThing, stepOf, thingNode, type ProjectView } from './model.ts'
@@ -15,6 +15,35 @@ export default ({ data, written, db, text, today, now, tz }) => {
   return {}
 }
 `
+
+/** What stays lit when something is selected: the item and its direct neighbours, or for an entry point its whole flow. */
+function highlight(doc: ProjectView, edges: Edge[], selection: NonNullable<Selection>, selectedId: string) {
+  const nodes = new Set<string>()
+  const lit = new Set<string>()
+  if (selection.kind === 'entry') {
+    const flow = doc.flows.find((f) => f.name === selection.flow)
+    for (const e of Object.keys(flow?.entries ?? {})) nodes.add(entryNode(selection.flow, e))
+    for (const s of flow?.steps ?? []) nodes.add(s.id)
+    // the flow's transitions and entry arrows, plus the things its steps inject or access
+    for (const e of edges)
+      if (nodes.has(e.source) && nodes.has(e.target)) lit.add(e.id)
+      else if (e.data?.kind === 'inject' || e.data?.kind === 'access') {
+        if (nodes.has(e.source) || nodes.has(e.target)) lit.add(e.id)
+      }
+    for (const e of edges) if (lit.has(e.id)) nodes.add(e.source).add(e.target)
+  } else if (selection.kind === 'transition') {
+    const edge = edges.find((e) => e.id === selectedId)
+    if (edge) nodes.add(edge.source).add(edge.target), lit.add(edge.id)
+  } else {
+    nodes.add(selectedId)
+    for (const e of edges)
+      if (e.source === selectedId || e.target === selectedId) {
+        lit.add(e.id)
+        nodes.add(e.source).add(e.target)
+      }
+  }
+  return { nodes, edges: lit }
+}
 
 function selectionOf(node?: Node, edge?: Edge): Selection {
   if (node?.type === 'step') return { kind: 'step', id: node.id }
@@ -138,12 +167,18 @@ export function App() {
   useEffect(() => {
     if (!doc) return
     const next = build(doc)
+    const lit = selection && highlight(doc, next.edges, selection, selectedId!)
     setNodes((prev) => {
       const old = new Map(prev.map((n) => [n.id, n]))
-      return next.nodes.map((n) => ({ ...n, measured: old.get(n.id)?.measured, selected: n.id === selectedId }))
+      return next.nodes.map((n) => ({
+        ...n,
+        measured: old.get(n.id)?.measured,
+        selected: n.id === selectedId,
+        className: lit && !lit.nodes.has(n.id) ? 'dim' : undefined,
+      }))
     })
-    setEdges(next.edges.map((e) => ({ ...e, selected: e.id === selectedId })))
-  }, [doc, selectedId, setNodes, setEdges])
+    setEdges(next.edges.map((e) => ({ ...e, data: { ...e.data, dim: !!lit && !lit.edges.has(e.id) }, selected: e.id === selectedId, className: [e.className, lit && !lit.edges.has(e.id) ? 'dim' : ''].filter(Boolean).join(' ') || undefined })))
+  }, [doc, selection, selectedId, setNodes, setEdges])
 
   useEffect(() => {
     if (!doc) return
@@ -289,7 +324,7 @@ export function App() {
   return (
     <div className="app">
       <header>
-        <strong className="brand">Bayou</strong>
+        <strong className="brand">bayou</strong>
         <select aria-label="Project" value={doc?.name ?? ''} onChange={(e) => switchProject(e.target.value)}>
           {projects?.map((p) => (
             <option key={p}>{p}</option>
@@ -363,7 +398,7 @@ export function App() {
               minZoom={0.2}
               proOptions={{ hideAttribution: false }}
             >
-              <Background gap={24} color="#d5dde3" />
+              <Background variant={BackgroundVariant.Dots} gap={20} size={1.6} color="#b9c6cf" />
               <Controls showInteractive={false} />
             </ReactFlow>
             {!doc.flows.length && !doc.things.length && <div className="empty">This project is empty. Start with “New flow”.</div>}

@@ -81,7 +81,7 @@ if (command === 'mcp') {
   }
   const server = createHttpServer({ bayou, token, webDir: join(here, '..', '..', 'canvas', 'dist') })
   server.listen(port, host, () => {
-    console.log(`Bayou is running.\n  canvas  http://${host}:${port}/\n  MCP     http://${host}:${port}/mcp\n  projects ${workspace}\n  data     ${data}`)
+    console.log(`bayou is running.\n  canvas  http://${host}:${port}/\n  MCP     http://${host}:${port}/mcp\n  projects ${workspace}\n  data     ${data}`)
   })
   const stop = () => server.close(() => (bayou.close(), process.exit(0)))
   process.on('SIGINT', stop)

@@ -1,5 +1,5 @@
 ---
-kcal_budget: 2200
+kcal_budget: 2000
 protein_target_g: 150
 ---
 # Budget rules

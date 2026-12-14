@@ -136,7 +136,7 @@ function TextPanel({ doc, thing, update, onDelete }: { doc: ProjectView; thing: 
       <Field label="Name">
         <NameInput value={thing.name} pattern={/^[a-z][a-z0-9-]*$/} taken={doc.things.map((t) => t.name)} onCommit={(v) => update((d) => renameThing(d, thing.name, v))} />
       </Field>
-      <Field label="Scope" hint={thing.scope === 'global' ? 'Shared by every project in this Bayou.' : 'Belongs to this project only.'}>
+      <Field label="Scope" hint={thing.scope === 'global' ? 'Shared by every project in this bayou.' : 'Belongs to this project only.'}>
         <select value={thing.scope} onChange={(e) => edit((t) => (t.scope = e.target.value as 'local' | 'global'))}>
           <option value="local">local</option>
           <option value="global">global</option>
