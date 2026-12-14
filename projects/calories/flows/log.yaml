@@ -1,0 +1,32 @@
+title: Chris ate something
+entry: CAL-1
+steps:
+  CAL-1:
+    title: Record the meal
+    prompt: |
+      Work out what Chris ate, how much, and when (if he gives no time: now).
+      Look every nutrition value up online. Never take one from memory.
+      Save exactly one row to meals: eaten_at as local YYYY-MM-DDTHH:MM, description with amounts, kcal, protein_g, and sources (the URLs you used).
+      Ask Chris only if what or how much is unclear.
+    inject: nutrition-rules
+    access: meals
+    next: CAL-2
+  CAL-2:
+    title: Is the meal's day already closed?
+    script: day-closed.mjs
+    access: days
+    next:
+      - when: closed
+        to: CAL-4
+      - to: CAL-3
+  CAL-3:
+    title: Confirm
+    prompt: |
+      Confirm the entry to Chris in one or two lines: what was logged, its kcal and protein.
+      End with today's budget from data.today: eaten, remaining, and protein against the target.
+  CAL-4:
+    title: Hotfix a closed day
+    prompt: |
+      HOTFIX. This meal went into a day David has already closed.
+      Tell Chris that, and how that day's total and the running debt now differ from what David reported (data.reported against data.now).
+      End with today's budget from data.today: eaten, remaining, and protein against the target.

@@ -1,0 +1,18 @@
+title: Nightly verdict
+entry: CAL-6
+steps:
+  CAL-6:
+    title: Close the day
+    script: close-day.mjs
+    access: days
+    next:
+      - when: "!already_closed"
+        to: CAL-7
+  CAL-7:
+    title: David speaks
+    prompt: |
+      Be David. Scold Chris or give him credit, based on tonight's numbers in data.
+      Read david_messages first and never repeat an earlier message, in wording or in angle.
+      Send the message as a push notification, then save it to david_messages (day, message, sent_at).
+    inject: [david-persona, budget-rules, notification-rules]
+    access: david_messages

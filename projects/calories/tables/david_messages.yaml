@@ -1,0 +1,4 @@
+columns:
+  day: { type: text, required: true }
+  message: { type: text, required: true }
+  sent_at: text

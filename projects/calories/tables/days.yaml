@@ -1,0 +1,24 @@
+key: day
+columns:
+  closed: boolean
+  closed_at: text
+  snapshot: { type: json, note: the numbers David reported when he closed the day }
+# One row per day that has meals, plus today. Recomputed on every read, so it
+# is current the moment a meal is added or changed. The budget numbers come
+# from the values at the top of the budget-rules thing.
+computed: |
+  with eaten as (
+    select day, sum(kcal) as kcal, sum(protein_g) as protein_g, count(*) as meals
+    from meals group by day
+    union all
+    select today(), 0, 0, 0 where not exists (select 1 from meals where day = today())
+  )
+  select day,
+         round(kcal) as kcal,
+         round(protein_g) as protein_g,
+         meals,
+         val('budget-rules', 'kcal_budget') as budget,
+         round(val('budget-rules', 'kcal_budget') - kcal) as remaining,
+         val('budget-rules', 'protein_target_g') as protein_target,
+         round(sum(kcal - val('budget-rules', 'kcal_budget')) over (order by day)) as debt
+  from eaten

@@ -1,0 +1,11 @@
+title: Chris wants to eat something
+entry: CAL-5
+steps:
+  CAL-5:
+    title: Does it fit?
+    prompt: |
+      Chris wants to eat something. Look its nutrition values up online.
+      Read today's row from days and tell him how much of it fits into `remaining`.
+      Log nothing.
+    inject: nutrition-rules
+    access: days
