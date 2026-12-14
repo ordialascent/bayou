@@ -2,6 +2,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { Bayou, BayouError } from './engine.ts'
+import { listProjects, loadProject } from './project.ts'
 
 type Reply = { content: { type: 'text'; text: string }[]; isError?: boolean }
 
@@ -24,7 +25,7 @@ export function createMcpServer(bayou: Bayou): McpServer {
   server.registerTool(
     'enter',
     {
-      description: 'Start a flow, e.g. "calories.log". Returns the run number and the first step.',
+      description: `Start a flow. Returns the run number and the first step.${flowList(bayou)}`,
       inputSchema: { flow: z.string(), data: z.any().optional().describe('input for the flow, if its step asks for it') },
     },
     ({ flow, data }) => reply(() => bayou.enter(flow, data)),
@@ -68,4 +69,16 @@ export function createMcpServer(bayou: Bayou): McpServer {
     ({ run, thing, data, key }) => reply(() => bayou.write(run, thing, data, key)),
   )
   return server
+}
+
+/** "Flows: calories.log (Chris ate something), ..." so an agent knows when to enter which. Read at connect time. */
+function flowList(bayou: Bayou): string {
+  const flows: string[] = []
+  for (const name of listProjects(bayou.opts.workspace))
+    try {
+      for (const f of loadProject(bayou.opts.workspace, name).flows) flows.push(`${name}.${f.name}${f.title ? ` (${f.title})` : ''}`)
+    } catch {
+      /* a broken project is reported when it is entered */
+    }
+  return flows.length ? ` Flows: ${flows.join(', ')}.` : ''
 }
