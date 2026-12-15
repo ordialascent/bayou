@@ -15,7 +15,7 @@ This repo holds:
 
 ## Run it locally
 
-A step-by-step guide, from installing Node to watching a flow run, is in [docs/getting-started.md](docs/getting-started.md).
+On a Mac, double-click `start-bayou.command`. A step-by-step guide, from installing Node to watching a flow run, is in [docs/getting-started.md](docs/getting-started.md).
 
 Needs Node 22.18 or newer.
 

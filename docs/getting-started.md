@@ -1,60 +1,41 @@
 # Getting started: run bayou locally and use it from Claude
 
-This takes about 15 minutes. At the end you will have bayou running on your computer, Claude connected to it, and a meal logged through the `calories.log` flow, which you can watch on the canvas.
+At the end of this you will have bayou running on your Mac, Claude Desktop connected to it, and a meal logged through the `calories.log` flow, which you can watch on the canvas. Apart from one paste into Terminal, everything is clicking.
 
-The steps are written for a Mac. Windows notes are in brackets.
+## 1. Install Node.js
 
-## 1. Install Node
+bayou runs on Node.js 22.18 or newer. (If your Mac already has an older Node, leave it; bayou finds the new one.)
 
-bayou needs Node.js 22.18 or newer. Check what you have:
+1. Open https://nodejs.org/dist/latest-v22.x/ and download the file whose name ends in **`.pkg`**.
+2. Open it and click through the installer.
 
-```bash
-node -v
-```
+No Homebrew needed.
 
-If it is missing or older, install the current LTS version from https://nodejs.org (or `brew install node` if you use Homebrew), then run `node -v` again.
+## 2. Get the latest bayou
 
-## 2. Get the code
-
-The repository is private, so you need to be signed in to GitHub (GitHub Desktop or the `gh` command both work).
+You need the `mvp` branch of the repository. If you already cloned it into `~/Projects/bayou`, open **Terminal**, paste this line and press Return:
 
 ```bash
-git clone https://github.com/ordialascent/bayou.git
+cd ~/Projects/bayou && git checkout mvp && git pull
 ```
 
-```bash
-cd bayou
-```
+If you have not cloned it yet, use **GitHub Desktop**: File → Clone Repository → `ordialascent/bayou`, then switch the current branch to `mvp`.
 
-```bash
-git checkout mvp
-```
+## 3. Start bayou
 
-## 3. Install and build
+In Finder, open the `bayou` folder and double-click **`start-bayou.command`**.
 
-```bash
-npm install
-```
+A Terminal window opens and does the rest:
 
-```bash
-npm run build
-```
+- The first time, it installs what bayou needs and builds the canvas (about a minute).
+- If Claude Desktop is installed, it asks **"Connect bayou to it? [y/n]"**. Type `y` and press Return. It adds bayou to Claude Desktop's settings and keeps a backup of the old ones next to them (`claude_desktop_config.json.before-bayou`).
+- It starts bayou and opens the canvas in your browser.
 
-Check that the calorie project is valid. It should print `calories: ok`.
+Keep that window open while you use bayou; closing it stops bayou. Next time, double-click the file again. If bayou is already running, it just opens the canvas.
 
-```bash
-npm run check
-```
+If macOS refuses to open the file, right-click it, choose **Open**, then **Open** again.
 
-## 4. Start bayou and open the canvas
-
-```bash
-npm start
-```
-
-Leave this terminal open; bayou runs as long as it does. Open http://127.0.0.1:4100 in your browser.
-
-What you see:
+## 4. Look around the canvas
 
 - **White pills:** entry points, one per flow (`calories.log`, `calories.ask`, `calories.david`).
 - **Blue boxes:** steps. A dashed outline means a script step, which runs without a model.
@@ -63,56 +44,11 @@ What you see:
 
 Click something to see it in the side panel, and everything connected to it stays highlighted. Click an entry point to see its whole flow. Click empty canvas to see the project panel, which lists **Recent runs** and refreshes every 10 seconds.
 
-## 5. Connect Claude
+## 5. Open Claude Desktop
 
-Pick one. Both talk to the same data as the canvas.
+If you said `y` in step 3, quit Claude Desktop completely (**Cmd+Q**, not just closing the window) and open it again. In a new chat, the tools menu should list **bayou** with four tools: enter, next, read, write.
 
-### Option A: Claude Code
-
-In a **second** terminal, in the `bayou` folder:
-
-```bash
-claude
-```
-
-Claude Code finds `.mcp.json` in the folder and asks whether to use the project's MCP server `bayou`. Approve it. To confirm, type `/mcp`: `bayou` should be listed as connected.
-
-### Option B: Claude Desktop
-
-1. Find the full paths you need. In the `bayou` folder, run:
-
-   ```bash
-   pwd
-   ```
-
-   ```bash
-   which node
-   ```
-
-   (Windows: `cd` and `where node`.)
-
-2. In Claude Desktop, open **Settings → Developer → Edit Config**. This opens `claude_desktop_config.json`. Add bayou, replacing both example paths with the ones from step 1:
-
-   ```json
-   {
-     "mcpServers": {
-       "bayou": {
-         "command": "/opt/homebrew/bin/node",
-         "args": [
-           "/Users/you/bayou/core/src/cli.ts", "mcp",
-           "-w", "/Users/you/bayou/projects",
-           "-d", "/Users/you/bayou/data"
-         ]
-       }
-     }
-   }
-   ```
-
-   If the file already has an `mcpServers` section, add the `"bayou": { ... }` entry inside it.
-
-   The full path to `node` matters: Claude Desktop does not see your terminal's settings, so a plain `"node"` often is not found.
-
-3. Quit Claude Desktop completely (Cmd+Q, not just closing the window) and open it again. In a new chat, the tools menu should list `bayou` with four tools: enter, next, read, write.
+Using **Claude Code** instead? Start `claude` inside the `bayou` folder and approve the `bayou` server it offers; `/mcp` shows it as connected.
 
 ## 6. Log a meal
 
@@ -160,13 +96,7 @@ To change the daily budget or protein target, edit the two numbers at the top of
 
 ## 9. Start over
 
-To delete all logged data, stop bayou (Ctrl+C in its terminal) and remove the `data` folder:
-
-```bash
-rm -rf data
-```
-
-Then run `npm start` again. Your flows are untouched; they live in `projects/`, not in `data/`.
+To delete all logged data, close the bayou window, move the `data` folder inside `bayou` to the Bin, and double-click `start-bayou.command` again. Your flows are untouched; they live in `projects/`, not in `data/`.
 
 ## Using it from the phone or a scheduled agent
 
@@ -176,9 +106,7 @@ The Claude apps on the web and on your phone, and scheduled cloud agents, connec
 
 | Problem | Fix |
 | --- | --- |
-| `npm start` says the port is in use | Start on another port: `npm start -- -p 4200`, and open that port in the browser. |
-| An error mentioning `.ts` files or `node:sqlite` | Your Node is older than 22.18. Update it (step 1). |
-| The canvas says it is not built yet | Run `npm run build`. |
-| Claude Desktop does not show bayou | Check the paths in the config, use the full path to `node`, and quit Desktop fully. Its log is in `~/Library/Logs/Claude/mcp-server-bayou.log`. |
+| The window says bayou needs Node.js 22.18 | Do step 1, then double-click `start-bayou.command` again. |
+| Claude Desktop does not show bayou | Quit it with Cmd+Q and reopen it. If it still is not there, double-click `start-bayou.command` and answer `y` again. Desktop's log for bayou is `~/Library/Logs/Claude/mcp-server-bayou.log`. |
 | Claude Code does not list bayou in `/mcp` | Start `claude` from inside the `bayou` folder. If you declined the server earlier, run `claude mcp reset-project-choices` and start again. |
-| Claude says a project "has problems" | Run `npm run check`; it names each problem. Usually a step points to a step or thing that no longer exists. |
+| Claude says a project "has problems" | Click empty canvas: the **Checks** section names each problem. Usually a step points to a step or thing that no longer exists. |
